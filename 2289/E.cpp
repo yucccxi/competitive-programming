@@ -6,35 +6,71 @@ using ll = long long;
 
 void solve() {
     int n, d;
-    vector<pair<int, int>> all;
+    cin >> n >> d;
+
+    vector<pair<int, int>> child(n);
     for (int i = 1; i <= n - 1; i++) {
-        int l, r;
-        cin >> l >> r;
-        all.emplace_back(l, r);
+        cin >> child[i].first >> child[i].second;
     }
 
-    vector<set<int>> rg(2 * n);
+    vector<priority_queue<int>> all(2 * n);
     for (int i = 1; i <= n; i++) {
-        rg[i].insert(i);
+        all[i].push(i);
     }
 
-    vector<int> ans(n + 1);
+    vector<int> depth(2 * n);
 
-    for (int i = 0; i < n - 1; i++) {
-        int r = n + i + 1;
-        auto &[u, v] = all[i];
+    auto dfs = [&](auto &&self, int u, int p) -> void {
+        depth[u] = depth[p] + 1;
+        if (u <= n) return;
+        self(self, child[u - n].first , u);
+        self(self, child[u - n].second, u);
+    }; dfs(dfs, 2 * n - 1, 0);
 
-        vector<int> &p = rg[u], &q = rg[v];
-        if (p.size() < q.size()) {
-            
+    vector<int> ex(n + 1, 2 * n - 1);
+
+    for (int i = n + 1; i <= 2 * n - 1; i++) {
+        auto &[u, v] = child[i - n];
+
+        if (all[u].size() == 0) { swap(all[u], all[i]); continue; }
+        if (all[v].size() == 0) { swap(all[v], all[i]); continue; }
+
+        if (all[u].top() > all[v].top()) {
+            while (all[u].size() > 0 && all[u].top() >= all[v].top() + d) {
+                ex[all[u].top()] = i;
+                all[u].pop();
+            }
+        } else {
+            while (all[v].size() > 0 && all[v].top() >= all[u].top() + d) {
+                ex[all[v].top()] = i;
+                all[v].pop();
+            }
+        }
+
+        if (all[u].size() < all[v].size()) {
+            swap(all[i], all[v]);
+            while (all[u].size() > 0) {
+                all[i].push(all[u].top());
+                all[u].pop();
+            }
+        } else {
+            swap(all[i], all[u]);
+            while (all[v].size() > 0) {
+                all[i].push(all[v].top());
+                all[v].pop();
+            }
         }
     }
+
+    for (int i = 1; i <= n; i++) {
+        cout << depth[i] - depth[ex[i]] << " ";
+    }
+    cout << endl;
 }
 
 signed main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    cout.tie(nullptr);
 
     int t = 1;
     cin >> t;
