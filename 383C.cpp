@@ -9,12 +9,6 @@ using ll = long long;
 
 const int MAXN = 2e5 + 5;
 
-int n, m;
-int a[MAXN];
-vector<int> T[MAXN];
-
-int tsp, dfn[MAXN], rk[MAXN], sz[MAXN], parent[MAXN], depth[MAXN];
-
 struct SegmentTree {
     struct Node {
         int l, r;
@@ -71,7 +65,7 @@ struct SegmentTree {
     void update(int l, int r, int delta) { update0(1, l, r, delta); }
 
     void init0(int p, int l, int r) {
-        tree[p] = {l, r, a[l], 0};
+        tree[p] = {l, r, 0, 0};
         if (l == r) return;
 
         int mid = (l + r) >> 1;
@@ -92,6 +86,12 @@ struct SegmentTree {
         init0(1, 1, n);
     }
 };
+
+int n, m;
+int a[MAXN];
+vector<int> T[MAXN];
+
+int tsp, dfn[MAXN], rk[MAXN], sz[MAXN], parent[MAXN], depth[MAXN];
 
 SegmentTree st[2];
 
@@ -134,21 +134,14 @@ void solve() {
             cin >> x >> val;
             
             SegmentTree &u = st[depth[x] & 1];
-            SegmentTree &v = st[depth[x]];
+            SegmentTree &v = st[!(depth[x] & 1)];
 
             u.update(dfn[x], dfn[x] + sz[x] - 1, +val);
             v.update(dfn[x], dfn[x] + sz[x] - 1, -val);
         } else if (op == 2) {
             cin >> x;
-
             SegmentTree &u = st[depth[x] & 1];
-            SegmentTree &v = st[depth[x]];
-
-            int X = u.query(dfn[x], dfn[x]);
-            int Y = (x == 1 ? 0 : v.query(dfn[parent[x]], dfn[parent[x]]));
-
-            cout << X - Y << endl;
-
+            cout << a[x] + u.query(dfn[x], dfn[x]) << endl;
         } else assert(false);
     }
 }
